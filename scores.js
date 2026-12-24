@@ -12,9 +12,13 @@ function render(ballots) {
     <div class="f"><div class="t">${esc(f.title)}</div>${f.titleZh && f.titleZh !== f.title ? `<div class="z">${esc(f.titleZh)}</div>` : ''}
       <div class="d"><span>${esc(f.director)}</span><span>${esc(f.year)}</span></div></div>
     <div class="s"><b>${f.score}</b><span>${f.votes} 票</span></div></li>`).join('');
+  const row = f => `<div class="p"><b>${f.rank ?? ''}</b><div><span class="pt">${esc(f.title)}</span>${f.titleZh && f.titleZh !== f.title ? ` <span class="z">${esc(f.titleZh)}</span>` : ''}<div class="pd">${esc(f.director)}</div></div></div>`;
+  const named = ballots.filter(b => b.name).sort((a, b) => a.name.localeCompare(b.name, 'zh'));
+  $('eh').hidden = !named.length;
+  $('eds').innerHTML = named.map(b => `<article><h3>${esc(b.name)}</h3>${b.films.map(row).join('')}${b.mentions.length ? `<h4>特别提及</h4>${b.mentions.map(row).join('')}` : ''}</article>`).join('');
 }
 
-// Reads the nameless copies only; ballots with names stay closed to the public.
+// Reads the public copies only (name, films, mentions).
 const fail = e => { console.warn(e); $('msg').textContent = '读取失败，刷新再试'; $('msg').hidden = false; };
 try {
   const [{ initializeApp }, F] = await Promise.all([import(V + 'app.js'), import(V + 'firestore.js')]);

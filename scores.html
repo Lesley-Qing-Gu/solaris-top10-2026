@@ -30,6 +30,16 @@ li{display:grid;grid-template-columns:64px minmax(0,1fr) 116px;color:var(--ink);
 .s{border-left:1px dashed #9db6c8;display:grid;place-content:center;justify-items:center;gap:4px;padding:8px}
 .s span{color:var(--ink2)}
 .s b{font:400 46px/1 var(--cn);text-shadow:.042em 0 0 currentColor}
+h2{font:400 26px/1 var(--cn);background:#000;display:inline-block;padding:14px 18px;margin:44px 0 16px}
+#eds{columns:2;column-gap:16px}
+article{break-inside:avoid;margin-bottom:16px;color:var(--ink);background:linear-gradient(160deg,#fdfeff,#eaf4fb 45%,#fafcfd);box-shadow:0 6px 18px rgba(0,0,0,.45);padding-bottom:12px}
+h3{font:400 24px/1.2 var(--cn);background:#000;color:#fff;padding:14px 16px;overflow-wrap:anywhere}
+h4{font:400 16px/1 var(--cn);margin:12px 16px 4px;padding-top:14px;border-top:1px dashed #9db6c8}
+.p{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;padding:9px 16px 0}
+.p b{font:400 21px/1.1 var(--cn);text-align:center}
+h4~.p{grid-template-columns:minmax(0,1fr)}h4~.p b{display:none}
+.pt{font-size:18px;line-height:1.2;overflow-wrap:anywhere}.pd{font-size:14px;color:var(--ink2)}
+@media(max-width:640px){#eds{columns:1}}
 @media(max-width:560px){header{flex-wrap:wrap;gap:14px 18px;padding:20px}header img{width:110px}h1{font-size:21px;flex-basis:50%}li{grid-template-columns:44px minmax(0,1fr) 76px}.r{font-size:21px}.f{padding:12px}.t{font-size:20px}.s b{font-size:34px}}
 </style>
 </head>
@@ -39,7 +49,9 @@ li{display:grid;grid-template-columns:64px minmax(0,1fr) 116px;color:var(--ink);
   <header><img src="logo.svg" alt="SOLARIS" width="1250" height="436"><h1>2026 年度十佳结果</h1><span id="n"></span></header>
   <p id="msg" role="status" hidden></p>
   <ol id="list"></ol>
+  <h2 id="eh" hidden>编辑选择</h2>
+  <div id="eds"></div>
 </main>
-<script type="module" src="scores.js"></script>
+<script type="module" src="scores.js?v=4"></script>
 </body>
 </html>

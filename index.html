@@ -121,7 +121,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 <main class="wrap edit" id="app">
   <div class="panel">
     <div class="brand"><a href="https://solaris-cinema.art/"><img src="logo.svg" alt="SOLARIS" width="1250" height="436"></a><div class="hd"><h1>2026 年度十佳</h1><p class="due">12 月 28 日 24:00 截止（中国时间）</p></div></div>
-    <div class="namebox"><input class="field" id="name" maxlength="24" placeholder="你的名字" aria-label="你的名字" autocomplete="nickname"></div>
+    <div class="namebox"><input class="field" id="name" maxlength="24" placeholder="你的名字（会公开）" aria-label="你的名字（会公开）" autocomplete="nickname"></div>
     <div class="search" id="search">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
       <input class="field" id="q" placeholder="搜索片名" aria-label="搜索片名" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="res">
@@ -138,6 +138,6 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 </main>
 <dialog id="ask"><div class="dlg"><p id="askp"></p><div class="two"><button class="btn line" data-close>再看看</button><button class="btn" id="go">提交</button></div></div></dialog>
 <dialog id="shot"><img alt="我的十佳" id="pic"><div class="two"><button class="btn line" data-close>关闭</button><button class="btn" id="dl">保存</button></div></dialog>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

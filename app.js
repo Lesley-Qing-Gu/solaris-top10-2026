@@ -230,7 +230,7 @@ async function firebase() {
   return fb = { A, F, auth: A.getAuth(app), db: F.getFirestore(app) };
 }
 const tallyDoc = (F, db, uid) => F.doc(db, 'solarisTop10', String(YEAR), 'tally', uid);
-// ballots sent before the public results page existed get their nameless copy on the next visit
+// ballots sent before the results page existed get a copy on the next visit, without the name: it was not announced as public then
 async function backfill() {
   if (!st.last || st.pub) return;
   try {
@@ -274,7 +274,7 @@ $('go').addEventListener('click', async () => {
       if (d?.nameKey && d.nameKey !== key) tx.delete(names(d.nameKey));
       const picks = { films: st.top.map((f, i) => ({ rank: rk[i], ...plain(f) })), mentions: st.men.map(plain) };
       tx.set(ref, { name: st.name.trim(), nameKey: key, count: n, ...picks, createdAt: F.serverTimestamp() });
-      tx.set(tallyDoc(F, db, user.uid), picks); // the public results page reads this copy, which carries no name
+      tx.set(tallyDoc(F, db, user.uid), { name: st.name.trim(), ...picks }); // the public results page reads this copy
       return n;
     });
     st.pub = true; lock(count); picture();
