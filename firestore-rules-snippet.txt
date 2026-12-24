@@ -1,0 +1,33 @@
+// 粘贴到 Firebase Console → Firestore Database → Rules，
+// 放在 match /databases/{database}/documents { 里面、和 /votes 并列，然后 Publish。
+
+    // SOLARIS Top 10: one ballot per anonymous browser id. Create once, never edit.
+    // Nobody can read other people's ballots from the site.
+    match /solarisTop10/{year}/ballots/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, update, delete: if false;
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && year == '2026' && validBallot(request.resource.data);
+
+      function validBallot(d) {
+        return d.keys().hasOnly(['name', 'films', 'mentions', 'createdAt'])
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 24
+          && d.createdAt == request.time
+          && d.films is list && d.films.size() == 10
+          && ranked(d.films[0]) && ranked(d.films[1]) && ranked(d.films[2]) && ranked(d.films[3]) && ranked(d.films[4])
+          && ranked(d.films[5]) && ranked(d.films[6]) && ranked(d.films[7]) && ranked(d.films[8]) && ranked(d.films[9])
+          && d.films[0].rank == 1
+          && d.mentions is list && d.mentions.size() <= 3
+          && (d.mentions.size() < 1 || film(d.mentions[0]))
+          && (d.mentions.size() < 2 || film(d.mentions[1]))
+          && (d.mentions.size() < 3 || film(d.mentions[2]));
+      }
+      function ranked(f) {
+        return film(f) && f.rank is int && f.rank >= 1 && f.rank <= 10;
+      }
+      function film(f) {
+        return f.keys().hasOnly(['rank', 'tmdbId', 'title', 'titleZh', 'originalTitle', 'director', 'year'])
+          && f.title is string && f.title.size() >= 1 && f.title.size() <= 200
+          && f.director is string && f.director.size() <= 200;
+      }
+    }

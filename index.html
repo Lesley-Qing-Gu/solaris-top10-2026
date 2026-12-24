@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>if(!/(\/|\.html)$/.test(location.pathname))location.replace(location.pathname+"/"+location.search)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 年度十佳 — SOLARIS</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preload" href="fusion-pixel-sc.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:FusionPixel;src:url(fusion-pixel-sc.woff2) format('woff2');font-display:swap}
+:root{--ink:#12304a;--ink2:#48647c;--px:FusionPixel,"PingFang SC",monospace;--cn:FusionPixel,"PingFang SC","Microsoft YaHei",monospace;--ui:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{background:#0d0c0c;color:#fff;font:15px/1.5 var(--ui);-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid #9fd0f2;outline-offset:2px}
+#bg{position:fixed;inset:0;width:100vw;height:100lvh;z-index:-1}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 24px 64px;display:grid;grid-template-columns:340px minmax(0,680px);gap:40px;justify-content:center;align-items:start}
+.panel{position:sticky;z-index:10;top:40px;background:#000;padding:32px 28px 28px;display:grid;gap:24px}
+.brand{display:grid;gap:22px;justify-items:center}
+.brand a{display:block;width:184px}.brand img{display:block;width:100%;height:auto}
+h1{font:400 32px/1.2 var(--cn);letter-spacing:.02em}
+.field{width:100%;height:48px;background:transparent;border:0;border-bottom:1px solid #6b6b6b;padding:0;font-size:17px}
+.field::placeholder{color:#a0a0a0}.field:focus{outline:0;border-color:#fff;box-shadow:0 1px 0 #fff}
+.search{position:relative}
+.search .field{padding-left:30px}
+.search>svg{position:absolute;left:0;top:14px;width:20px;height:20px;stroke:#cfcfcf;fill:none;stroke-width:1.8}
+.res{position:absolute;z-index:30;top:52px;left:0;width:420px;max-width:calc(100vw - 32px);max-height:min(460px,60vh);overflow:auto;background:#fff;color:#14202b;box-shadow:0 18px 50px rgba(0,0,0,.55);padding:6px}
+.opt{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 8px}
+.opt.on{background:#e3eff8}.opt[disabled]{opacity:.42;cursor:default}
+.opt img,.opt i{width:40px;height:60px;object-fit:cover;background:#d5dee5;display:block}
+.opt b{display:block;font-weight:600;line-height:1.3}.opt span{display:block;color:#526272;font-size:13px;line-height:1.4}
+.note{padding:12px 10px;color:#526272;font-size:14px}
+.opt.man{grid-template-columns:1fr;min-height:44px;border-top:1px solid #dfe6ec;font-size:14px}
+.manual{padding:12px 10px;display:grid;gap:8px}
+.manual input{height:44px;border:1px solid #a9b7c3;background:#fff;padding:0 12px;width:100%;font-size:16px}
+.manual div{display:grid;grid-template-columns:1fr 92px;gap:8px}
+.btn{height:50px;width:100%;font:400 18px/1 var(--cn);background:linear-gradient(100deg,#f3f9fd,#b5d2e6);color:var(--ink);transition:filter .15s}
+.btn:hover{filter:brightness(1.06)}.btn[disabled]{background:#262626;color:#a3a3a3;cursor:default;filter:none}
+.btn.line{background:none;border:1px solid #6b6b6b;color:#fff}.btn.line:hover{border-color:#fff}.btn.line[disabled]{color:#8d8d8d;border-color:#3a3a3a;background:none}
+.acts{display:grid;gap:10px}
+.msg{font-size:14px;color:#ffc9bd;min-height:0}.msg:empty{display:none}
+.tmdb{font-size:11px;line-height:1.5;color:#9a9a9a}.tmdb a{color:inherit}
+
+ol{list-style:none;padding:0;display:grid}
+.lists{position:relative;min-width:0}
+h2{font:400 22px/1 var(--cn);margin:36px 0 14px;display:inline-block;background:#000;padding:10px 14px}
+li{position:relative;padding-top:12px}li:first-child{padding-top:0}
+li.tied{padding-top:0}
+.t{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) 168px;min-height:128px;color:var(--ink);background:linear-gradient(100deg,#fdfeff 0%,#eef6fc 45%,#fafcfd 100%);box-shadow:0 6px 18px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none}
+.m .t{background:linear-gradient(100deg,#9fc0d8 0%,#d9e8f3 50%,#a8c7dd 100%);min-height:104px}
+li.tied .t{border-top:2px dashed #7e9db4}
+.edit .t{cursor:grab}
+.grip{touch-action:none;cursor:grab;display:grid;place-items:center;border-right:1px dashed #9db6c8;height:100%;width:30px}
+.grip svg{width:10px;height:22px;fill:#5d7b92}.grip:hover svg{fill:var(--ink)}
+.lock .grip{visibility:hidden}
+.main{padding:14px 18px 12px;display:flex;flex-direction:column;min-width:0}
+.ti{font:400 28px/1.12 var(--px);letter-spacing:.02em;text-shadow:.042em 0 0 currentColor;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ti.cjk{font:400 26px/1.2 var(--cn)}
+.zh{font:400 16px/1.35 var(--cn);margin-top:4px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me{margin-top:auto;padding-top:9px;border-top:1px dashed #9db6c8;display:flex;justify-content:space-between;gap:14px;font:400 16px/1.3 var(--cn)}
+.ti+.me,.zh+.me{margin-top:auto}.main .gap{flex:1;min-height:9px}
+.me span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stub{border-left:1px dashed #9db6c8;padding:12px 14px 11px;display:grid;grid-template-rows:22px 1fr 22px;gap:4px}
+.band{background:linear-gradient(90deg,#a9c8de,#d9e8f2 55%,#a9c8de);display:grid;place-items:center}
+.band img{height:15px;width:auto;filter:brightness(0) saturate(100%) invert(16%) sepia(23%) saturate(1500%) hue-rotate(166deg)}
+.m .band{background:#1d3d5a}.m .band img{filter:none}
+.no{font:400 62px/1 var(--px);text-shadow:.042em 0 0 currentColor;display:grid;place-items:center;align-self:center}
+.bar{width:100%;height:22px;fill:var(--ink)}
+.m .stub{grid-template-rows:22px 1fr}.m .bar{height:100%;min-height:30px}
+.x{position:absolute;right:-14px;top:-14px;width:28px;height:28px;background:#000;color:#fff;border-radius:50%;display:grid;place-items:center;opacity:0;z-index:3}
+.x:after{content:"";position:absolute;inset:-8px}
+.x svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.2}
+.t:hover .x,.x:focus-visible{opacity:1}
+@media(hover:none){.x{opacity:1;right:-8px;top:-8px}}
+.tie{position:absolute;z-index:4;right:62px;top:6px;transform:translateY(-50%);height:26px;width:46px;background:#000;color:#fff;font:400 14px/26px var(--cn);text-align:center}
+.tie:after{content:"";position:absolute;inset:-9px -8px}
+.tied .tie{top:1px;background:#b5d2e6;color:var(--ink)}
+@media(hover:hover){.tie:hover{background:#1d3d5a;color:#fff}}
+.slot{width:100%;height:54px;border:1px dashed rgba(255,255,255,.6);background:rgba(0,0,0,.8);display:grid;grid-template-columns:1fr 168px;align-items:center;color:#fff}
+.slot:hover,.slot.aim{background:#000;border-color:#fff}
+.slot svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;margin-left:22px}
+.slot b{font:400 28px/1 var(--px);text-align:center}
+.ghost{position:fixed;z-index:50;pointer-events:none;margin:0;transform:rotate(-1.2deg)}
+.ghost .tie{display:none}.drag{opacity:.25}
+.ins{position:absolute;left:-6px;right:-6px;height:4px;background:#ffd257;z-index:6;pointer-events:none}
+body.dragging,body.dragging *{cursor:grabbing!important}
+
+dialog{border:0;padding:0;margin:auto;background:#000;color:#fff;max-width:min(92vw,440px);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.dlg{padding:30px 28px;display:grid;gap:22px}
+.dlg p{font:400 22px/1.4 var(--cn)}.dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#shot{max-width:min(92vw,520px)}#shot img{display:block;width:100%;max-height:74vh;object-fit:contain;background:#0d0c0c}
+#shot .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+
+@media(max-width:900px){
+ .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0 16px 40px;max-width:640px}
+ .panel{display:contents}
+ .brand{background:#000;margin:0 -16px;padding:28px 16px 10px;gap:16px}
+ .namebox{background:#000;margin:0 -16px;padding:0 16px 8px}
+ .search{position:sticky;top:0;z-index:20;background:#000;margin:0 -16px 20px;padding:6px 16px 14px}
+ .search>svg{left:16px;top:20px}.res{top:60px;left:16px;width:calc(100% - 32px)}
+ .lists{order:5}.acts{order:6;background:#000;margin:28px -16px 0;padding:22px 16px 16px}.tmdb{order:7;background:#000;margin:0 -16px -40px;padding:0 16px 30px}
+ .lock .brand{margin-bottom:0}.lock .namebox{margin-bottom:20px}
+}
+@media(max-width:560px){
+ .t{grid-template-columns:30px minmax(0,1fr) 88px;min-height:116px}.main{padding:12px 12px 10px}
+ .ti{font-size:22px}.ti.cjk{font-size:21px}.zh,.me{font-size:14px}
+ .stub{padding:10px 9px 9px}.no{font-size:48px}.band img{height:12px}
+ .slot{grid-template-columns:1fr 88px}.tie{right:21px}
+}
+@media(prefers-reduced-motion:no-preference){.new .t{animation:print .38s cubic-bezier(.2,.8,.2,1)}@keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-14px)}to{clip-path:inset(-30px);transform:none}}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main class="wrap edit" id="app">
+  <div class="panel">
+    <div class="brand"><a href="https://solaris-cinema.art/"><img src="logo.svg" alt="SOLARIS" width="1250" height="436"></a><h1>2026 年度十佳</h1></div>
+    <div class="namebox"><input class="field" id="name" maxlength="24" placeholder="你的名字" aria-label="你的名字" autocomplete="nickname"></div>
+    <div class="search" id="search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+      <input class="field" id="q" placeholder="搜索片名" aria-label="搜索片名" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="res">
+      <div class="res" id="res" hidden></div>
+    </div>
+    <div class="acts"><button class="btn" id="submit"></button><button class="btn line" id="save">保存图片</button><p class="msg" id="msg" role="status"></p></div>
+    <p class="tmdb">This product uses the <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> API but is not endorsed or certified by TMDB.</p>
+  </div>
+  <div class="lists" id="lists">
+    <ol id="top" aria-label="十佳"></ol>
+    <h2 id="mh">特别提及</h2>
+    <ol id="men" class="m" aria-label="特别提及"></ol>
+  </div>
+</main>
+<dialog id="ask"><div class="dlg"><p>提交后不能再修改</p><div class="two"><button class="btn line" data-close>再看看</button><button class="btn" id="go">提交</button></div></div></dialog>
+<dialog id="shot"><img alt="我的十佳" id="pic"><div class="two"><button class="btn line" data-close>关闭</button><button class="btn" id="dl">保存</button></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
