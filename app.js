@@ -146,8 +146,10 @@ async function tmdb(path, params, signal) {
   const j = await r.json(); cache.set(u.href, j); return j;
 }
 async function find(query, signal) {
-  const zh = await tmdb('/search/movie', { query, language: 'zh-CN', include_adult: 'false' }, signal);
-  const list = zh.results.slice(0, 8);
+  // this year's and last year's releases first, then everything else
+  const by = extra => tmdb('/search/movie', { query, language: 'zh-CN', include_adult: 'false', ...extra }, signal).then(r => r.results);
+  const [now, last, any] = await Promise.all([by({ primary_release_year: YEAR }), by({ primary_release_year: YEAR - 1 }), by({})]);
+  const list = [...new Map([...now.slice(0, 3), ...last.slice(0, 3), ...any].map(m => [m.id, m])).values()].slice(0, 9);
   return Promise.all(list.map(async m => {
     const d = await tmdb('/movie/' + m.id, { language: 'en-US', append_to_response: 'credits' }, signal);
     const chinese = ['zh', 'cn'].includes(d.original_language), orig = d.original_title;
