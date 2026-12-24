@@ -8,8 +8,11 @@ const MAX = { top: 10, men: 3 }, KEY = `solaris-top10-${YEAR}`;
 
 // ---------- state ----------
 // films: { key, tmdbId, title, titleZh, originalTitle, director, year, tie }  (tie = shares the rank above)
-let st = { name: '', top: [], men: [], sent: false }, aim = 'top', busy = false, fresh = null;
+const TRIES = 3; // one submission plus two edits; each one replaces the last
+let st = { name: '', top: [], men: [], sent: false, count: 0, last: null }, aim = 'top', busy = false, fresh = null;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.top) && Array.isArray(s.men)) st = { ...st, ...s }; } catch {}
+const copy = x => JSON.parse(JSON.stringify(x)), snap = () => copy({ name: st.name, top: st.top, men: st.men });
+if (st.sent && !st.count) { st.count = 1; st.last = snap(); } // ballots sent before edits were possible
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
 const ranks = list => { let r = 1; return list.map((f, i) => (i && f.tie) ? r : (r = i + 1)); };
 
@@ -68,8 +71,10 @@ function render() {
 }
 function buttons() {
   const n = st.top.length, b = $('submit');
-  b.textContent = st.sent ? '已提交' : busy ? '提交中…' : n < 10 ? `${n} / 10` : '提交';
-  b.disabled = st.sent || busy || n < 10;
+  const left = TRIES - st.count;
+  b.textContent = st.sent ? (left > 0 ? `修改（剩 ${left} 次）` : '已提交') : busy ? '提交中…' : n < 10 ? `${n} / 10` : st.count ? '提交修改' : '提交';
+  b.disabled = st.sent ? left <= 0 : busy || n < 10;
+  $('undo').hidden = st.sent || busy || !st.last;
   $('save').disabled = !n;
 }
 const say = t => { $('msg').textContent = t || ''; };
@@ -212,7 +217,7 @@ function add(f) {
   if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
 }
 
-// ---------- submit: one create-only document per anonymous browser id ----------
+// ---------- submit: one ballot per anonymous browser id, replaced on each edit; a name belongs to one browser ----------
 let fb = null;
 async function firebase() {
   if (fb) return fb;
@@ -222,12 +227,20 @@ async function firebase() {
   return fb = { A, F, auth: A.getAuth(app), db: F.getFirestore(app) };
 }
 const plain = f => ({ tmdbId: f.tmdbId, title: f.title.slice(0, 200), titleZh: f.titleZh || '', originalTitle: f.originalTitle || '', director: f.director || '', year: f.year });
-const lock = () => { st.sent = true; busy = false; say(''); save(); render(); };
-function adopt(d) { // this browser already has a ballot: show that one
+const lock = count => { st.sent = true; st.count = count; st.last = snap(); busy = false; say(''); save(); render(); };
+const nameKey = n => 'n:' + n.trim().normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').replaceAll('/', '|');
+function adopt(d) { // no submissions left: show the ballot that counts
   const back = (f, i, a) => ({ ...f, key: f.tmdbId ? 't' + f.tmdbId : `m${f.title.toLowerCase()}|${f.year}`, tie: !!(i && f.rank && a[i - 1].rank === f.rank) });
-  st = { name: d.name, top: d.films.map(back), men: d.mentions.map(back), sent: true }; $('name').value = st.name; lock();
+  st = { name: d.name, top: d.films.map(back), men: d.mentions.map(back) }; $('name').value = st.name; lock(d.count || 1);
 }
-$('submit').addEventListener('click', () => { if (!needName()) $('ask').showModal(); });
+$('submit').addEventListener('click', () => {
+  if (st.sent) { st.sent = false; save(); render(); return; } // back to editing, starting from the last submission
+  if (needName()) return;
+  const after = TRIES - st.count - 1;
+  $('askp').textContent = after > 0 ? `${st.count ? '会覆盖上次提交，' : ''}之后还能改 ${after} 次` : '最后一次，提交后不能再改';
+  $('ask').showModal();
+});
+$('undo').addEventListener('click', () => { Object.assign(st, copy(st.last), { sent: true }); $('name').value = st.name; say(''); save(); render(); });
 $('go').addEventListener('click', async () => {
   $('ask').close(); if (busy || st.sent) return;
   busy = true; say(''); buttons(); $('name').readOnly = true; $('search').inert = true;
@@ -236,12 +249,22 @@ $('go').addEventListener('click', async () => {
     const { A, F, auth, db } = await firebase();
     await auth.authStateReady();
     const user = auth.currentUser || (await A.signInAnonymously(auth)).user, ref = F.doc(db, 'solarisTop10', String(YEAR), 'ballots', user.uid);
-    const old = await F.getDoc(ref); if (old.exists()) { adopt(old.data()); say('这个浏览器已经提交过了'); return; }
-    const rk = ranks(st.top);
-    await F.setDoc(ref, { name: st.name.trim(), films: st.top.map((f, i) => ({ rank: rk[i], ...plain(f) })), mentions: st.men.map(plain), createdAt: F.serverTimestamp() });
-    lock(); picture();
+    const key = nameKey(st.name), names = k => F.doc(db, 'solarisTop10', String(YEAR), 'names', k), rk = ranks(st.top);
+    const count = await F.runTransaction(db, async tx => {
+      const old = await tx.get(ref), owner = await tx.get(names(key)), d = old.exists() ? old.data() : null, n = d ? (d.count || 1) + 1 : 1;
+      if (n > TRIES) throw Object.assign(new Error('no tries left'), { code: 'used-up', ballot: d });
+      if (owner.exists() && owner.data().uid !== user.uid) throw Object.assign(new Error('name taken'), { code: 'name-taken' });
+      if (!owner.exists()) tx.set(names(key), { uid: user.uid });
+      if (d?.nameKey && d.nameKey !== key) tx.delete(names(d.nameKey));
+      tx.set(ref, { name: st.name.trim(), nameKey: key, count: n, films: st.top.map((f, i) => ({ rank: rk[i], ...plain(f) })), mentions: st.men.map(plain), createdAt: F.serverTimestamp() });
+      return n;
+    });
+    lock(count); picture();
   } catch (e) {
-    console.warn(e); busy = false; render();
+    console.warn(e); busy = false;
+    if (e?.code === 'used-up') { adopt(e.ballot); say('3 次都用完了，这是最后提交的版本'); return; }
+    render();
+    if (e?.code === 'name-taken') { say('这个名字已经有人用了；如果是你，请用上次提交的浏览器'); $('name').focus(); return; }
     say(e?.code === 'permission-denied' ? '没有写入权限（Firestore 规则还没更新）' : '没有提交成功，检查网络后再试');
   } finally { clearTimeout(slow); $('search').inert = false; }
 });

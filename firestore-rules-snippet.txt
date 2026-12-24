@@ -1,17 +1,21 @@
-// 粘贴到 Firebase Console → Firestore Database → Rules，
-// 放在 match /databases/{database}/documents { 里面、和 /votes 并列，然后 Publish。
-
-    // SOLARIS Top 10: one ballot per anonymous browser id. Create once, never edit.
-    // Nobody can read other people's ballots from the site.
+    // SOLARIS Top 10: one ballot per anonymous browser id, up to 3 submissions, each replacing the last.
     match /solarisTop10/{year}/ballots/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
-      allow list, update, delete: if false;
-      allow create: if request.auth != null && request.auth.uid == uid
-                    && year == '2026' && validBallot(request.resource.data);
+      allow create: if mine() && ballotCount(request.resource.data) == 1;
+      allow update: if mine() && request.resource.data.count == ballotCount(resource.data) + 1
+                    && request.resource.data.count <= 3;
 
+      function mine() {
+        return request.auth != null && request.auth.uid == uid && year == '2026'
+          && validBallot(request.resource.data)
+          && getAfter(/databases/$(database)/documents/solarisTop10/$(year)/names/$(request.resource.data.nameKey)).data.uid == uid;
+      }
+      function ballotCount(d) { return d.get('count', 1); }
       function validBallot(d) {
-        return d.keys().hasOnly(['name', 'films', 'mentions', 'createdAt'])
+        return d.keys().hasOnly(['name', 'nameKey', 'count', 'films', 'mentions', 'createdAt'])
           && d.name is string && d.name.size() >= 1 && d.name.size() <= 24
+          && d.nameKey is string && d.nameKey.size() >= 3 && d.nameKey.size() <= 100
+          && d.count is int
           && d.createdAt == request.time
           && d.films is list && d.films.size() == 10
           && ranked(d.films[0]) && ranked(d.films[1]) && ranked(d.films[2]) && ranked(d.films[3]) && ranked(d.films[4])
@@ -30,4 +34,12 @@
           && f.title is string && f.title.size() >= 1 && f.title.size() <= 200
           && f.director is string && f.director.size() <= 200;
       }
+    }
+
+    // Which browser id a name belongs to, so nobody can submit under a name already in use.
+    match /solarisTop10/{year}/names/{key} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && year == '2026'
+                    && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }

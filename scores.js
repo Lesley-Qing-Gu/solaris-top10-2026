@@ -19,7 +19,7 @@ $('list').addEventListener('click', e => {
   const v = b.closest('li').querySelector('.v'); v.hidden = !v.hidden; b.setAttribute('aria-expanded', !v.hidden);
 });
 
-// The page holds no data. Firestore rules decide which Google account may read the ballots.
+// The page holds no data. Firestore rules decide who may read the ballots; sign-in is only offered if reading without it is refused.
 let stop = null;
 try {
   const [{ initializeApp }, A, F] = await Promise.all([import(V + 'app.js'), import(V + 'auth.js'), import(V + 'firestore.js')]);
@@ -32,13 +32,11 @@ try {
   });
   $('out').addEventListener('click', () => A.signOut(auth));
   A.onAuthStateChanged(auth, user => {
-    stop?.(); stop = null; $('list').innerHTML = ''; $('n').textContent = '';
-    $('gate').hidden = !!user; $('in').hidden = !!user; $('out').hidden = !user;
-    if (!user) return;
-    $('msg').textContent = '';
-    stop = F.onSnapshot(F.collection(db, 'solarisTop10', String(YEAR), 'ballots'), s => render(s.docs.map(d => d.data())), e => {
-      console.warn(e); $('list').innerHTML = ''; $('gate').hidden = false;
-      $('msg').textContent = e.code === 'permission-denied' ? '这个账号看不了' : '读取失败，刷新再试';
+    stop?.(); $('msg').textContent = ''; $('out').hidden = !user;
+    stop = F.onSnapshot(F.collection(db, 'solarisTop10', String(YEAR), 'ballots'), s => { $('gate').hidden = true; render(s.docs.map(d => d.data())); }, e => {
+      console.warn(e); $('list').innerHTML = ''; $('n').textContent = ''; $('gate').hidden = false;
+      const denied = e.code === 'permission-denied'; $('in').hidden = !denied || !!user;
+      $('msg').textContent = !denied ? '读取失败，刷新再试' : user ? '这个账号看不了' : '';
     });
   });
 } catch (e) { console.warn(e); $('msg').textContent = '连接不上 Firebase，刷新再试'; }

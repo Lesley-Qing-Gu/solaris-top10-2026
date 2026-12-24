@@ -126,7 +126,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       <input class="field" id="q" placeholder="搜索片名" aria-label="搜索片名" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="res">
       <div class="res" id="res" hidden></div>
     </div>
-    <div class="acts"><button class="btn" id="submit"></button><button class="btn line" id="save">保存图片</button><p class="msg" id="msg" role="status"></p></div>
+    <div class="acts"><button class="btn" id="submit"></button><button class="btn line" id="undo" hidden>放弃修改</button><button class="btn line" id="save">保存图片</button><p class="msg" id="msg" role="status"></p></div>
     <p class="tmdb">This product uses the <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> API but is not endorsed or certified by TMDB.</p>
   </div>
   <div class="lists" id="lists">
@@ -135,7 +135,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     <ol id="men" class="m" aria-label="特别提及"></ol>
   </div>
 </main>
-<dialog id="ask"><div class="dlg"><p>提交后不能再修改</p><div class="two"><button class="btn line" data-close>再看看</button><button class="btn" id="go">提交</button></div></div></dialog>
+<dialog id="ask"><div class="dlg"><p id="askp"></p><div class="two"><button class="btn line" data-close>再看看</button><button class="btn" id="go">提交</button></div></div></dialog>
 <dialog id="shot"><img alt="我的十佳" id="pic"><div class="two"><button class="btn line" data-close>关闭</button><button class="btn" id="dl">保存</button></div></dialog>
 <script type="module" src="app.js"></script>
 </body>
