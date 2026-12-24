@@ -22,6 +22,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .panel{position:sticky;z-index:10;top:40px;background:#000;padding:32px 28px 28px;display:grid;gap:24px}
 .brand{display:grid;gap:22px;justify-items:center}
 .brand a{display:block;width:184px}.brand img{display:block;width:100%;height:auto}
+.hd{text-align:center}.due{font:400 15px/1.4 var(--cn);color:#b5d2e6;margin-top:10px}
 h1{font:400 32px/1.2 var(--cn);letter-spacing:.02em}
 .field{width:100%;height:48px;background:transparent;border:0;border-bottom:1px solid #6b6b6b;padding:0;font-size:17px}
 .field::placeholder{color:#a0a0a0}.field:focus{outline:0;border-color:#fff;box-shadow:0 1px 0 #fff}
@@ -119,7 +120,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 <canvas id="bg" aria-hidden="true"></canvas>
 <main class="wrap edit" id="app">
   <div class="panel">
-    <div class="brand"><a href="https://solaris-cinema.art/"><img src="logo.svg" alt="SOLARIS" width="1250" height="436"></a><h1>2026 年度十佳</h1></div>
+    <div class="brand"><a href="https://solaris-cinema.art/"><img src="logo.svg" alt="SOLARIS" width="1250" height="436"></a><div class="hd"><h1>2026 年度十佳</h1><p class="due">12 月 28 日 24:00 截止（中国时间）</p></div></div>
     <div class="namebox"><input class="field" id="name" maxlength="24" placeholder="你的名字" aria-label="你的名字" autocomplete="nickname"></div>
     <div class="search" id="search">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
@@ -137,6 +138,6 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 </main>
 <dialog id="ask"><div class="dlg"><p id="askp"></p><div class="two"><button class="btn line" data-close>再看看</button><button class="btn" id="go">提交</button></div></div></dialog>
 <dialog id="shot"><img alt="我的十佳" id="pic"><div class="two"><button class="btn line" data-close>关闭</button><button class="btn" id="dl">保存</button></div></dialog>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

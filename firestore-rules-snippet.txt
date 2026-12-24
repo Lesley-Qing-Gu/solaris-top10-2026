@@ -7,6 +7,7 @@
 
       function mine() {
         return request.auth != null && request.auth.uid == uid && year == '2026'
+          && request.time < timestamp.date(2026, 12, 28) + duration.value(16, 'h') // 24:00 in China
           && validBallot(request.resource.data)
           && getAfter(/databases/$(database)/documents/solarisTop10/$(year)/names/$(request.resource.data.nameKey)).data.uid == uid;
       }

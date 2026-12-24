@@ -1,4 +1,4 @@
-import { YEAR, TMDB_KEY, firebaseConfig } from './config.js';
+import { YEAR, DEADLINE, TMDB_KEY, firebaseConfig } from './config.js?v=3';
 import { drawCloset } from './closet.js';
 
 const $ = id => document.getElementById(id);
@@ -13,6 +13,8 @@ let st = { name: '', top: [], men: [], sent: false, count: 0, last: null }, aim 
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.top) && Array.isArray(s.men)) st = { ...st, ...s }; } catch {}
 const copy = x => JSON.parse(JSON.stringify(x)), snap = () => copy({ name: st.name, top: st.top, men: st.men });
 if (st.sent && !st.count) { st.count = 1; st.last = snap(); } // ballots sent before edits were possible
+const closed = () => Date.now() >= Date.parse(DEADLINE);
+if (closed() && st.last && !st.sent) Object.assign(st, copy(st.last), { sent: true }); // too late for an unsent edit: show the ballot that counts
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
 const ranks = list => { let r = 1; return list.map((f, i) => (i && f.tie) ? r : (r = i + 1)); };
 
@@ -74,6 +76,7 @@ function buttons() {
   const left = TRIES - st.count;
   b.textContent = st.sent ? (left > 0 ? `修改（剩 ${left} 次）` : '已提交') : busy ? '提交中…' : n < 10 ? `${n} / 10` : st.count ? '提交修改' : '提交';
   b.disabled = st.sent ? left <= 0 : busy || n < 10;
+  if (closed()) { b.textContent = '投票已截止'; b.disabled = true; }
   $('undo').hidden = st.sent || busy || !st.last;
   $('save').disabled = !n;
 }
@@ -253,6 +256,7 @@ $('submit').addEventListener('click', () => {
 $('undo').addEventListener('click', () => { Object.assign(st, copy(st.last), { sent: true }); $('name').value = st.name; say(''); save(); render(); });
 $('go').addEventListener('click', async () => {
   $('ask').close(); if (busy || st.sent) return;
+  if (closed()) { buttons(); return; }
   busy = true; say(''); buttons(); $('name').readOnly = true; $('search').inert = true;
   const slow = setTimeout(() => say('网络有点慢，还在提交，先别关页面'), 9000);
   try {
@@ -279,7 +283,7 @@ $('go').addEventListener('click', async () => {
     if (e?.code === 'used-up') { adopt(e.ballot); say('3 次都用完了，这是最后提交的版本'); return; }
     render();
     if (e?.code === 'name-taken') { say('这个名字已经有人用了；如果是你，请用上次提交的浏览器'); $('name').focus(); return; }
-    say(e?.code === 'permission-denied' ? '没有写入权限（Firestore 规则还没更新）' : '没有提交成功，检查网络后再试');
+    say(closed() ? '投票已截止，这次没有提交' : e?.code === 'permission-denied' ? '没有写入权限（Firestore 规则还没更新）' : '没有提交成功，检查网络后再试');
   } finally { clearTimeout(slow); $('search').inert = false; }
 });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
@@ -368,3 +372,4 @@ function paint() {
 }
 addEventListener('resize', () => { clearTimeout(bt); bt = setTimeout(paint, 150); });
 paint(); render(); backfill();
+if (!closed()) setTimeout(buttons, Math.min(Date.parse(DEADLINE) - Date.now() + 500, 2 ** 31 - 1));
