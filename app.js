@@ -226,6 +226,16 @@ async function firebase() {
   const app = initializeApp(firebaseConfig);
   return fb = { A, F, auth: A.getAuth(app), db: F.getFirestore(app) };
 }
+const tallyDoc = (F, db, uid) => F.doc(db, 'solarisTop10', String(YEAR), 'tally', uid);
+// ballots sent before the public results page existed get their nameless copy on the next visit
+async function backfill() {
+  if (!st.last || st.pub) return;
+  try {
+    const { F, auth, db } = await firebase(); await auth.authStateReady(); const u = auth.currentUser; if (!u) return;
+    const b = await F.getDoc(F.doc(db, 'solarisTop10', String(YEAR), 'ballots', u.uid)); if (!b.exists()) return;
+    const { films, mentions } = b.data(); await F.setDoc(tallyDoc(F, db, u.uid), { films, mentions }); st.pub = true; save();
+  } catch (e) { console.warn(e); }
+}
 const plain = f => ({ tmdbId: f.tmdbId, title: f.title.slice(0, 200), titleZh: f.titleZh || '', originalTitle: f.originalTitle || '', director: f.director || '', year: f.year });
 const lock = count => { st.sent = true; st.count = count; st.last = snap(); busy = false; say(''); save(); render(); };
 const nameKey = n => 'n:' + n.trim().normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').replaceAll('/', '|');
@@ -251,15 +261,19 @@ $('go').addEventListener('click', async () => {
     const user = auth.currentUser || (await A.signInAnonymously(auth)).user, ref = F.doc(db, 'solarisTop10', String(YEAR), 'ballots', user.uid);
     const key = nameKey(st.name), names = k => F.doc(db, 'solarisTop10', String(YEAR), 'names', k), rk = ranks(st.top);
     const count = await F.runTransaction(db, async tx => {
-      const old = await tx.get(ref), owner = await tx.get(names(key)), d = old.exists() ? old.data() : null, n = d ? (d.count || 1) + 1 : 1;
+      const old = await tx.get(ref);
+      // the rules refuse this read when the name belongs to someone else
+      const owner = await tx.get(names(key)).catch(e => { throw e?.code === 'permission-denied' ? Object.assign(new Error('name taken'), { code: 'name-taken' }) : e; });
+      const d = old.exists() ? old.data() : null, n = d ? (d.count || 1) + 1 : 1;
       if (n > TRIES) throw Object.assign(new Error('no tries left'), { code: 'used-up', ballot: d });
-      if (owner.exists() && owner.data().uid !== user.uid) throw Object.assign(new Error('name taken'), { code: 'name-taken' });
       if (!owner.exists()) tx.set(names(key), { uid: user.uid });
       if (d?.nameKey && d.nameKey !== key) tx.delete(names(d.nameKey));
-      tx.set(ref, { name: st.name.trim(), nameKey: key, count: n, films: st.top.map((f, i) => ({ rank: rk[i], ...plain(f) })), mentions: st.men.map(plain), createdAt: F.serverTimestamp() });
+      const picks = { films: st.top.map((f, i) => ({ rank: rk[i], ...plain(f) })), mentions: st.men.map(plain) };
+      tx.set(ref, { name: st.name.trim(), nameKey: key, count: n, ...picks, createdAt: F.serverTimestamp() });
+      tx.set(tallyDoc(F, db, user.uid), picks); // the public results page reads this copy, which carries no name
       return n;
     });
-    lock(count); picture();
+    st.pub = true; lock(count); picture();
   } catch (e) {
     console.warn(e); busy = false;
     if (e?.code === 'used-up') { adopt(e.ballot); say('3 次都用完了，这是最后提交的版本'); return; }
@@ -353,4 +367,4 @@ function paint() {
   const d = Math.min(devicePixelRatio || 1, 2); cv.width = w * d; cv.height = h * d; const c = cv.getContext('2d'); c.scale(d, d); drawCloset(c, w, h);
 }
 addEventListener('resize', () => { clearTimeout(bt); bt = setTimeout(paint, 150); });
-paint(); render();
+paint(); render(); backfill();

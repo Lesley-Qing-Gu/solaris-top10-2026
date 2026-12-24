@@ -38,8 +38,17 @@
 
     // Which browser id a name belongs to, so nobody can submit under a name already in use.
     match /solarisTop10/{year}/names/{key} {
-      allow get: if request.auth != null;
+      allow get: if request.auth != null && (resource == null || resource.data.uid == request.auth.uid);
       allow create: if request.auth != null && year == '2026'
                     && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // Public results: the same picks without the name. Must match the browser's own ballot.
+    match /solarisTop10/{year}/tally/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == uid && year == '2026'
+                    && request.resource.data.keys().hasOnly(['films', 'mentions'])
+                    && request.resource.data.films == ballot().films && request.resource.data.mentions == ballot().mentions;
+      function ballot() { return getAfter(/databases/$(database)/documents/solarisTop10/$(year)/ballots/$(uid)).data; }
     }
