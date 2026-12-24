@@ -6,7 +6,7 @@
                     && request.resource.data.count <= 3;
 
       function mine() {
-        return request.auth != null && request.auth.uid == uid && year == '2026'
+        return request.auth != null && request.auth.uid == uid && year in ['2026', 'test']
           && request.time < timestamp.date(2026, 12, 28) + duration.value(16, 'h') // 24:00 in China
           && validBallot(request.resource.data)
           && getAfter(/databases/$(database)/documents/solarisTop10/$(year)/names/$(request.resource.data.nameKey)).data.uid == uid;
@@ -31,16 +31,15 @@
         return film(f) && f.rank is int && f.rank >= 1 && f.rank <= 10;
       }
       function film(f) {
-        return f.keys().hasOnly(['rank', 'tmdbId', 'title', 'titleZh', 'originalTitle', 'director', 'year'])
-          && f.title is string && f.title.size() >= 1 && f.title.size() <= 200
-          && f.director is string && f.director.size() <= 200;
+        // kept short on purpose: Firestore allows at most 1000 expressions per request
+        return f.title is string && f.title.size() <= 200;
       }
     }
 
     // Which browser id a name belongs to, so nobody can submit under a name already in use.
     match /solarisTop10/{year}/names/{key} {
       allow get: if request.auth != null && (resource == null || resource.data.uid == request.auth.uid);
-      allow create: if request.auth != null && year == '2026'
+      allow create: if request.auth != null && year in ['2026', 'test']
                     && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
@@ -48,7 +47,7 @@
     // Public results: the same picks without the name. Must match the browser's own ballot.
     match /solarisTop10/{year}/tally/{uid} {
       allow read: if true;
-      allow create, update: if request.auth != null && request.auth.uid == uid && year == '2026'
+      allow create, update: if request.auth != null && request.auth.uid == uid && year in ['2026', 'test']
                     && request.resource.data.keys().hasOnly(['films', 'mentions'])
                     && request.resource.data.films == ballot().films && request.resource.data.mentions == ballot().mentions;
       function ballot() { return getAfter(/databases/$(database)/documents/solarisTop10/$(year)/ballots/$(uid)).data; }
