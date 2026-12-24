@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>2026 年度十佳计分 — SOLARIS</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:FusionPixel;src:url(fusion-pixel-sc.woff2) format('woff2');font-display:swap}
+:root{--ink:#12304a;--ink2:#48647c;--cn:FusionPixel,"PingFang SC","Microsoft YaHei",monospace}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html{background:#0d0c0c;color:#fff;font:400 16px/1.4 var(--cn)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid #9fd0f2;outline-offset:2px}
+#bg{position:fixed;inset:0;width:100vw;height:100lvh;z-index:-1}
+.wrap{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+header{background:#000;padding:24px 26px;display:flex;align-items:center;gap:24px;margin-bottom:20px}
+header img{width:150px;height:auto;display:block}
+h1{font:400 26px/1.2 var(--cn);flex:1}
+#n{font-size:18px;color:#b5d2e6;white-space:nowrap}
+#gate{background:#000;padding:56px 26px;display:grid;gap:18px;justify-items:center;text-align:center}
+.btn{height:50px;padding:0 28px;font-size:18px;background:linear-gradient(100deg,#f3f9fd,#b5d2e6);color:var(--ink)}
+.btn:hover{filter:brightness(1.06)}
+#msg{color:#ffc9bd}#msg:empty{display:none}
+ol{list-style:none;padding:0;display:grid;gap:10px}
+li{display:grid;grid-template-columns:64px minmax(0,1fr) 116px;color:var(--ink);background:linear-gradient(100deg,#fdfeff,#eaf4fb 45%,#fafcfd);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.r{display:grid;place-items:center;font-size:26px;color:var(--ink2);border-right:1px dashed #9db6c8}
+.f{padding:13px 18px 12px}
+.t{font-size:23px;line-height:1.15;text-shadow:.042em 0 0 currentColor;overflow-wrap:anywhere}
+.z{color:var(--ink2);margin-top:3px}
+.d{display:flex;justify-content:space-between;gap:14px;margin-top:9px;padding-top:8px;border-top:1px dashed #9db6c8}
+.s{border-left:1px dashed #9db6c8;display:grid;place-content:center;justify-items:center;gap:4px;padding:8px}
+.s b{font:400 46px/1 var(--cn);text-shadow:.042em 0 0 currentColor}
+.who{color:var(--ink2);text-underline-offset:4px;padding:6px 10px}
+.v{grid-column:1/-1;padding:0 18px 14px 82px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 18px}
+#out{display:block;margin:24px auto 0;background:#000;padding:12px 18px;color:#cfcfcf}
+@media(max-width:560px){header{flex-wrap:wrap;gap:14px 18px;padding:20px}header img{width:110px}h1{font-size:21px;flex-basis:50%}li{grid-template-columns:44px minmax(0,1fr) 76px}.r{font-size:21px}.f{padding:12px}.t{font-size:20px}.s b{font-size:34px}.v{padding:0 12px 12px 56px}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main class="wrap">
+  <header><img src="logo.svg" alt="SOLARIS" width="1250" height="436"><h1>2026 年度十佳计分</h1><span id="n"></span></header>
+  <section id="gate"><button class="btn" id="in" hidden>用 Google 登录</button><p id="msg" role="status"></p></section>
+  <ol id="list"></ol>
+  <button id="out" hidden>退出登录</button>
+</main>
+<script type="module" src="scores.js"></script>
+</body>
+</html>
