@@ -160,7 +160,8 @@ button.fill{width:100%;text-align:left}button.fill:hover{filter:brightness(1.06)
 (() => {
   // ../triathlon/config.js
   var YEAR = "2026";
-  var OPEN = "";
+  var OPEN = "2026-12-30T00:00:00+08:00";
+  var CLOSE = "2026-12-31T00:00:00+08:00";
   var BONUS_MINUTES = 5;
   var TMDB_KEY = "37bb67a51dfcb8d3896254a357dc4765";
   var firebaseConfig = {
@@ -646,10 +647,19 @@ button.fill{width:100%;text-align:left}button.fill:hover{filter:brightness(1.06)
   }
   setInterval(tick, 500);
   var opens = () => OPEN && !TEST ? Date.parse(OPEN) - Date.now() : 0;
+  var closed = () => !!CLOSE && !TEST && Date.now() >= Date.parse(CLOSE);
   function start() {
     $("enter").hidden = false;
     $("name").value = G.name;
     $("play").innerHTML = `<ol class="tix">${NAMES2.map((n, i) => ticket(`<div class="ti">${n}</div><div class="yr">${["第一关", "第二关", "第三关", "附加题"][i]}</div>`, MAXP[i] || "+", n)).join("")}</ol>`;
+    if (closed()) {
+      $("enter").hidden = true;
+      main("挑战已结束", () => {
+      }, true);
+      $("play").innerHTML = `<section class="board"><h2>前 10 名</h2><div id="tb"><p>读取中…</p></div></section>`;
+      list();
+      return;
+    }
     if (opens() > 0) {
       const d = new Date(OPEN);
       main(`${d.getMonth() + 1} 月 ${d.getDate()} 日 ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")} 开始`, () => {
