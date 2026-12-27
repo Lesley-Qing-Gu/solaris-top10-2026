@@ -1183,11 +1183,13 @@ button.fill{width:100%;text-align:left}button.fill:hover{filter:brightness(1.06)
     if (!$("form").contains(e.target)) closeSug();
   });
   var bw = 0;
+  var bh = 0;
   var bt;
   function paint() {
     const c = $("bg"), w = innerWidth, h = c.clientHeight;
-    if (w === bw) return;
+    if (w === bw && Math.abs(h - bh) < 150) return;
     bw = w;
+    bh = h;
     const d = Math.min(devicePixelRatio || 1, 2);
     c.width = w * d;
     c.height = h * d;
