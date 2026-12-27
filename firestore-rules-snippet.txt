@@ -53,3 +53,32 @@
                     && request.resource.data.get('name', ballot().name) == ballot().name;
       function ballot() { return getAfter(/databases/$(database)/documents/solarisTop10/$(year)/ballots/$(uid)).data; }
     }
+
+    // SOLARIS Cinephile Triathlon (game.html): one run per anonymous browser id. Scores are public, answers private.
+    match /solarisTriathlon/{year}/runs/{uid} {
+      allow read: if true;
+      allow create: if triOwn() && request.resource.data.keys().hasOnly(['name', 'startedAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 24
+                    && request.resource.data.startedAt == request.time;
+      allow update: if triOwn() && !('finishedAt' in resource.data)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r1', 'r2', 'r3', 'bonus', 'total', 'finishedAt'])
+                    && triScore(request.resource.data.r1, 40) && triScore(request.resource.data.r2, 30)
+                    && triScore(request.resource.data.r3, 30) && triScore(request.resource.data.bonus, 250)
+                    && request.resource.data.total == request.resource.data.r1 + request.resource.data.r2 + request.resource.data.r3 + request.resource.data.bonus
+                    && request.resource.data.finishedAt == request.time;
+      allow delete: if triOwn() && year == 'test';
+      function triOwn() { return request.auth != null && request.auth.uid == uid && year in ['2026', 'test']; }
+      function triScore(x, m) { return x is int && x >= 0 && x <= m; }
+    }
+
+    // Each player's answers to every question. Only the player can read them; the organiser reads them in the console.
+    match /solarisTriathlon/{year}/answers/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && year in ['2026', 'test']
+                    && request.resource.data.keys().hasOnly(['name', 'r1', 'r2', 'r3', 'bonus', 'updatedAt'])
+                    && request.resource.data.updatedAt == request.time
+                    && (!exists(/databases/$(database)/documents/solarisTriathlon/$(year)/runs/$(uid))
+                        || !('finishedAt' in get(/databases/$(database)/documents/solarisTriathlon/$(year)/runs/$(uid)).data));
+      allow delete: if request.auth != null && request.auth.uid == uid && year == 'test';
+    }
