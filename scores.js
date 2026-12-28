@@ -1,7 +1,7 @@
 import { YEAR, DEADLINE, TMDB_KEY, firebaseConfig } from './config.js';
 import { drawCloset } from './closet.js';
 import { drawPixels } from './pixel.js';
-import { tally } from './scoring.js';
+import { tally, unify } from './scoring.js?v=2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -46,7 +46,7 @@ function render(ballots) {
   const row = f => `<div class="p"><b>${f.rank ?? ''}</b><div><span class="pt">${esc(f.title)}</span>${f.titleZh && f.titleZh !== f.title ? ` <span class="z">${esc(f.titleZh)}</span>` : ''}<div class="pd">${esc(f.director)}</div></div></div>`;
   const named = ballots.filter(b => b.name).sort((a, b) => a.name.localeCompare(b.name, 'zh'));
   $('eh').hidden = !named.length;
-  $('eds').innerHTML = named.map(b => `<article><h3>${esc(b.name)}</h3>${b.films.map(row).join('')}${b.mentions.length ? `<h4>特别提及</h4>${b.mentions.map(row).join('')}` : ''}</article>`).join('');
+  $('eds').innerHTML = named.map(b => `<article><h3>${esc(b.name)}</h3>${b.films.map(unify).map(row).join('')}${b.mentions.length ? `<h4>特别提及</h4>${b.mentions.map(unify).map(row).join('')}` : ''}</article>`).join('');
 }
 
 // Reads the public copies only (name, films, mentions).

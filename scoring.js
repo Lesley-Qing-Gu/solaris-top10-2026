@@ -3,6 +3,16 @@
 export const pointsForRank = rank => 11 - rank;
 export const pointsForMention = 0.5;
 
+// ---------- same film entered under different names ----------
+const SAME = [
+  { tmdbId: null, title: 'Off Campus Season 1', titleZh: '校园之外第一季', director: 'Silver Tree', also: ['校园之外第一季'] },
+  { tmdbId: 1512231, title: 'The Thing in the Coffin', titleZh: '棺中物', director: 'Péter Lichter', also: ['棺中物'] },
+];
+export function unify(f) {
+  const s = SAME.find(a => (a.tmdbId && a.tmdbId === f.tmdbId) || (!f.tmdbId && [a.title, ...a.also].map(norm).includes(norm(f.title))));
+  return s ? { ...f, tmdbId: s.tmdbId, title: s.title, titleZh: s.titleZh, director: s.director } : f;
+}
+
 const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}]+/gu, '');
 
 // ballots: [{ films: [{ rank, tmdbId, title, … }], mentions: [{ … }] }] → films sorted by score
@@ -18,8 +28,8 @@ export function tally(ballots) {
   };
   const all = [];
   for (const b of ballots) {
-    for (const f of b.films || []) all.push([f, pointsForRank(f.rank), 1]);
-    for (const f of b.mentions || []) all.push([f, pointsForMention, 1]);
+    for (const f of b.films || []) all.push([unify(f), pointsForRank(f.rank), 1]);
+    for (const f of b.mentions || []) all.push([unify(f), pointsForMention, 1]);
   }
   all.sort((a, b) => !a[0].tmdbId - !b[0].tmdbId); // TMDB entries first, so hand-typed ones can join them
   for (const [f, p, v] of all) { const e = find(f); e.score += p; e.votes += v; }
