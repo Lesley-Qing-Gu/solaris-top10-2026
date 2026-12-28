@@ -7,11 +7,13 @@ export const pointsForMention = 0.5;
 const SAME = [
   { tmdbId: null, title: 'Off Campus Season 1', titleZh: '校园之外第一季', director: 'Silver Tree', also: ['校园之外第一季'] },
   { tmdbId: 1512231, title: 'The Thing in the Coffin', titleZh: '棺中物', director: 'Péter Lichter', also: ['棺中物'] },
+  // a series counted as one; each voter's list still names the part they chose
+  { tmdbId: 1636410, ids: [1636410, 1528721, 1243479], title: 'Castration Movie', titleZh: '阉割电影', director: 'Louise Weard', year: 2026, also: ['阉割电影', '阉割电影选集1、2、3'], series: true },
 ];
-export function unify(f) {
-  const s = SAME.find(a => (a.tmdbId && a.tmdbId === f.tmdbId) || (!f.tmdbId && [a.title, ...a.also].map(norm).includes(norm(f.title))));
-  return s ? { ...f, tmdbId: s.tmdbId, title: s.title, titleZh: s.titleZh, director: s.director } : f;
-}
+const same = f => SAME.find(a => f.tmdbId ? a.tmdbId === f.tmdbId || a.ids?.includes(f.tmdbId) : [a.title, ...a.also].map(norm).includes(norm(f.title)));
+const as = (f, s) => ({ ...f, tmdbId: s.tmdbId, title: s.title, titleZh: s.titleZh, director: s.director, year: s.year || f.year });
+export function unify(f) { const s = same(f); return s ? as(f, s) : f; }
+export function forVoter(f) { const s = same(f); return s && !s.series ? as(f, s) : f; }
 
 const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}]+/gu, '');
 
