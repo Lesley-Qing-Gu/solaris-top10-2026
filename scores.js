@@ -1,4 +1,5 @@
 import { YEAR, DEADLINE, TMDB_KEY, firebaseConfig } from './config.js';
+import { loadBallots, drawTrend } from './trend.js';
 import { drawCloset } from './closet.js';
 import { drawPixels } from './pixel.js';
 import { tally, forVoter } from './scoring.js?v=3';
@@ -15,6 +16,11 @@ const posters = new Map();
 function poster(id) {
   if (!posters.has(id)) posters.set(id, fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${TMDB_KEY}`).then(r => r.ok ? r.json() : {}).then(d => d.poster_path || null).catch(() => { posters.delete(id); return null; }));
   return posters.get(id);
+}
+
+let tt;
+async function trend() {
+  try { $('th').hidden = !drawTrend($('trend'), await loadBallots(firebaseConfig.projectId, YEAR, OPEN)); } catch (e) { console.warn(e); }
 }
 
 let topKey = '';
@@ -37,7 +43,7 @@ function renderTop(films) {
 
 function render(ballots) {
   const films = tally(ballots);
-  if (phase() === 'final') renderTop(films);
+  if (phase() === 'final') { renderTop(films); clearTimeout(tt); tt = setTimeout(trend, 400); }
   $('n').textContent = `${ballots.length} 张选票`;
   $('list').innerHTML = films.map(f => `<li><div class="r">${f.place}</div>
     <div class="f"><div class="t">${esc(f.title)}</div>${f.titleZh && f.titleZh !== f.title ? `<div class="z">${esc(f.titleZh)}</div>` : ''}
