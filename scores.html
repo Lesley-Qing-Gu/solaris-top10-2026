@@ -39,8 +39,24 @@ h4{font:400 16px/1 var(--cn);margin:12px 16px 4px;padding-top:14px;border-top:1p
 .p b{font:400 21px/1.1 var(--cn);text-align:center}
 h4~.p{grid-template-columns:minmax(0,1fr)}h4~.p b{display:none}
 .pt{font-size:18px;line-height:1.2;overflow-wrap:anywhere}.pd{font-size:14px;color:var(--ink2)}
+#top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.c{display:flex;flex-direction:column;margin:0;padding:0}
+.po{position:relative;aspect-ratio:2/3;background:#12304a;overflow:hidden;display:grid;place-items:center;color:#b5d2e6;font-size:20px;text-align:center}
+.po span{padding:12px}.po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.in{flex:1;display:grid;grid-template-columns:52px minmax(0,1fr);border-top:1px dashed #9db6c8}
+.k{display:grid;place-items:center;font-size:32px;border-right:1px dashed #9db6c8;text-shadow:.042em 0 0 currentColor}
+.x{padding:12px 12px 13px;min-width:0}.x .t{font-size:20px}.dr{margin-top:7px;font-size:15px}
+.c.one{grid-column:1/-1;display:grid;grid-template-columns:46% minmax(0,1fr)}
+.c.one{align-items:stretch}.one .po{align-self:start}.one .in{border-top:0;border-left:1px dashed #9db6c8;display:flex;flex-direction:column}
+.one .k{border-right:0;border-bottom:1px dashed #9db6c8;font-size:190px;line-height:1;flex:1}
+.one .x{padding:24px 26px 26px}.one .t{font-size:44px;line-height:1.05}.one .z{font-size:24px;margin-top:8px}.one .dr{font-size:20px;margin-top:16px}
+.s b.w{font-size:36px}
+#wait{color:var(--ink);background:linear-gradient(100deg,#fdfeff,#eaf4fb 45%,#fafcfd);box-shadow:0 6px 18px rgba(0,0,0,.45);text-align:center}
+#wait p{font-size:24px;padding:22px;border-bottom:1px dashed #9db6c8}
+#wait b{display:block;font:400 clamp(90px,26vw,200px)/1 var(--cn);padding:60px 0 70px;text-shadow:.042em 0 0 currentColor}
 @media(max-width:640px){#eds{columns:1}}
-@media(max-width:560px){header{flex-wrap:wrap;gap:14px 18px;padding:20px}header img{width:110px}h1{font-size:21px;flex-basis:50%}li{grid-template-columns:44px minmax(0,1fr) 76px}.r{font-size:21px}.f{padding:12px}.t{font-size:20px}.s b{font-size:34px}}
+@media(max-width:560px){header{flex-wrap:wrap;gap:14px 18px;padding:20px}header img{width:110px}h1{font-size:21px;flex-basis:50%}li{grid-template-columns:44px minmax(0,1fr) 76px}.r{font-size:21px}.f{padding:12px}.t{font-size:20px}.s b{font-size:34px}.s b.w{font-size:25px}#top{gap:8px}.in{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.k{border-right:0;border-bottom:1px dashed #9db6c8;font-size:24px;padding:5px}.x{padding:8px}.x .t{font-size:16px}.x .z,.dr{font-size:13px}.one .k{font-size:110px}.one .x{padding:14px}.one .t{font-size:26px}.one .z{font-size:17px}.one .dr{font-size:16px}}
+.po canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
@@ -48,10 +64,13 @@ h4~.p{grid-template-columns:minmax(0,1fr)}h4~.p b{display:none}
 <main class="wrap">
   <header><img src="logo.svg" alt="SOLARIS" width="1250" height="436"><h1>2026 年度十佳结果</h1><span id="n"></span></header>
   <p id="msg" role="status" hidden></p>
+  <section id="wait" hidden><p>中国时间 24:00 揭晓</p><b id="left"></b></section>
+  <section id="top" hidden></section>
+  <h2 id="lh" hidden>完整排名</h2>
   <ol id="list"></ol>
   <h2 id="eh" hidden>编辑选择</h2>
   <div id="eds"></div>
 </main>
-<script type="module" src="scores.js?v=4"></script>
+<script type="module" src="scores.js?v=7"></script>
 </body>
 </html>
