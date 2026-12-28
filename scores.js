@@ -52,7 +52,7 @@ function render(ballots) {
   const row = f => `<div class="p"><b>${f.rank ?? ''}</b><div><span class="pt">${esc(f.title)}</span>${f.titleZh && f.titleZh !== f.title ? ` <span class="z">${esc(f.titleZh)}</span>` : ''}<div class="pd">${esc(f.director)}</div></div></div>`;
   const named = ballots.filter(b => b.name).sort((a, b) => a.name.localeCompare(b.name, 'zh'));
   $('eh').hidden = !named.length;
-  $('eds').innerHTML = named.map(b => `<article><h3>${esc(b.name)}</h3>${b.films.map(forVoter).map(row).join('')}${b.mentions.length ? `<h4>特别提及</h4>${b.mentions.map(forVoter).map(row).join('')}` : ''}</article>`).join('');
+  $('eds').innerHTML = named.map(b => `<article><h3>${esc(b.name)}</h3>${[...b.films].sort((x, y) => x.rank - y.rank).map(forVoter).map(row).join('')}${b.mentions.length ? `<h4>特别提及</h4>${b.mentions.map(forVoter).map(row).join('')}` : ''}</article>`).join('');
 }
 
 // Reads the public copies only (name, films, mentions).
