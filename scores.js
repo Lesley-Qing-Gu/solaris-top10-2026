@@ -29,7 +29,8 @@ function renderTop(films) {
     if (!p) return;
     const img = new Image(); img.crossOrigin = 'anonymous'; // needed to read its pixels
     img.onload = () => { const c = document.createElement('canvas'); drawPixels(c, img, i ? 116 : 166); el.firstElementChild.append(c); };
-    img.src = `https://image.tmdb.org/t/p/w500${p}`;
+    img.onerror = () => { const plain = new Image(); plain.alt = ''; plain.src = `https://image.tmdb.org/t/p/w500${p}`; plain.onload = () => el.firstElementChild.append(plain); }; // the poster as it is
+    img.src = `https://image.tmdb.org/t/p/w500${p}?px`; // own address, so a copy cached without read permission is never used
   });
   $('top').hidden = $('lh').hidden = !top.length;
 }
