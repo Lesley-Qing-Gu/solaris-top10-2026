@@ -361,7 +361,7 @@ button.fill{width:100%;text-align:left}button.fill:hover{filter:brightness(1.06)
     const { F, ref, uid } = await mine(y), { db } = await load();
     await F.setDoc(F.doc(db, "solarisTriathlon", y, "answers", uid), { ...d, updatedAt: F.serverTimestamp() });
   })());
-  var HIDDEN = ["WjvcCSo6lbe54XNBHRQd8ceztVy1"];
+  var HIDDEN = ["WjvcCSo6lbe54XNBHRQd8ceztVy1", "4YqJy8oAIqR2DEjWiWj3ZK2Ecji2", "bNvB1fnWe1dO8TbCLnkRqfgdEuJ2"];
   var top = (y) => limit((async () => {
     const { F, db } = await load(), s = await F.getDocs(F.query(runs(F, db, y), F.orderBy("total", "desc"), F.limit(300)));
     return s.docs.map(read).filter((r) => !HIDDEN.includes(r.uid)).sort((a, b) => b.total - a.total || a.ms - b.ms);
